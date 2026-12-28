@@ -1,11 +1,13 @@
 use axum::{
     extract::{Path, Query, State},
     http::{header, HeaderValue, StatusCode},
-    response::{Html, IntoResponse, Response},
+    response::{Html, IntoResponse, Redirect, Response},
     routing::{get, post},
     Json, Router,
 };
+use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::{collections::HashMap, fs, net::SocketAddr, sync::Arc};
 use tokio::sync::Mutex;
 use tower_http::services::ServeDir;
@@ -55,6 +57,101 @@ struct Purchase {
     created_at: u64,
 }
 
+#[derive(Debug, Clone)]
+struct R2Config {
+    access_key: String,
+    secret_key: String,
+    endpoint: String, // ex.: https://ACCOUNT_ID.r2.cloudflarestorage.com
+    bucket: String,
+}
+
+type HmacSha256 = Hmac<Sha256>;
+
+fn urlencode(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    out
+}
+
+/// Gera uma URL pré-assinada (SigV4) para um objeto do R2/S3.
+fn presign_get(r2: &R2Config, key: &str, expires_secs: u32) -> String {
+    let region = "auto";
+    let service = "s3";
+    let host = r2
+        .endpoint
+        .trim_start_matches("https://")
+        .trim_start_matches("http://");
+
+    let now = chrono::Utc::now();
+    let amz_date = now.format("%Y%m%dT%H%M%SZ").to_string();
+    let date_stamp = now.format("%Y%m%d").to_string();
+
+    let encoded_key = key.split('/').map(urlencode).collect::<Vec<_>>().join("/");
+    let canonical_uri = format!("/{}/{}", r2.bucket, encoded_key);
+
+    let credential = format!(
+        "{}/{}/{}/{}/aws4_request",
+        r2.access_key, date_stamp, region, service
+    );
+
+    let canonical_query = format!(
+        "X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={}&X-Amz-Date={}&X-Amz-Expires={}&X-Amz-SignedHeaders=host",
+        urlencode(&credential),
+        amz_date,
+        expires_secs
+    );
+
+    let canonical_headers = format!("host:{}\n", host);
+    let canonical_request = format!(
+        "GET\n{}\n{}\n{}\nhost\nUNSIGNED-PAYLOAD",
+        canonical_uri, canonical_query, canonical_headers
+    );
+
+    let scope = format!("{}/{}/{}/aws4_request", date_stamp, region, service);
+    let string_to_sign = format!(
+        "AWS4-HMAC-SHA256\n{}\n{}\n{}",
+        amz_date,
+        scope,
+        hex::encode(Sha256::digest(canonical_request.as_bytes()))
+    );
+
+    let mut mac = HmacSha256::new_from_slice(format!("AWS4{}", r2.secret_key).as_bytes())
+        .expect("chave hmac válida");
+    mac.update(date_stamp.as_bytes());
+    let k_date = mac.finalize().into_bytes();
+    let mut mac = HmacSha256::new_from_slice(&k_date).expect("chave hmac válida");
+    mac.update(region.as_bytes());
+    let k_region = mac.finalize().into_bytes();
+    let mut mac = HmacSha256::new_from_slice(&k_region).expect("chave hmac válida");
+    mac.update(service.as_bytes());
+    let k_service = mac.finalize().into_bytes();
+    let mut mac = HmacSha256::new_from_slice(&k_service).expect("chave hmac válida");
+    mac.update(b"aws4_request");
+    let k_signing = mac.finalize().into_bytes();
+
+    let mut mac = HmacSha256::new_from_slice(&k_signing).expect("chave hmac válida");
+    mac.update(string_to_sign.as_bytes());
+    let signature = hex::encode(mac.finalize().into_bytes());
+
+    format!(
+        "https://{}/{}/{}?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={}&X-Amz-Date={}&X-Amz-Expires={}&X-Amz-SignedHeaders=host&X-Amz-Signature={}",
+        host,
+        r2.bucket,
+        encoded_key,
+        urlencode(&credential),
+        amz_date,
+        expires_secs,
+        signature
+    )
+}
+
 struct AppState {
     books: Vec<Book>,
     catalogo_json: String,
@@ -62,6 +159,7 @@ struct AppState {
     base_url: String,
     purchases: Mutex<Vec<Purchase>>,
     purchases_path: String,
+    r2: Option<R2Config>,
 }
 
 const INDEX_HTML: &str = include_str!("../templates/index.html");
@@ -482,6 +580,12 @@ async fn download(
         return json_err(StatusCode::NOT_FOUND, "Livro não encontrado.");
     };
 
+    // Se o R2 estiver configurado, redireciona para uma URL pré-assinada (expira em 15 min).
+    if let Some(r2) = &state.r2 {
+        let url = presign_get(r2, &book.pdf_path, 900);
+        return Redirect::temporary(&url).into_response();
+    }
+
     let bytes = match tokio::fs::read(&book.pdf_path).await {
         Ok(b) => b,
         Err(_) => return json_err(StatusCode::INTERNAL_SERVER_ERROR, "Falha ao ler o PDF."),
@@ -527,10 +631,29 @@ async fn main() {
     let purchases_path =
         std::env::var("PURCHASES_PATH").unwrap_or_else(|_| "purchases.json".to_string());
 
+    let r2 = {
+        let access_key = std::env::var("R2_ACCESS_KEY_ID").unwrap_or_default();
+        let secret_key = std::env::var("R2_SECRET_ACCESS_KEY").unwrap_or_default();
+        let endpoint = std::env::var("R2_ENDPOINT").unwrap_or_default();
+        let bucket = std::env::var("R2_BUCKET").unwrap_or_default();
+        if !access_key.is_empty() && !secret_key.is_empty() && !endpoint.is_empty() && !bucket.is_empty()
+        {
+            Some(R2Config {
+                access_key,
+                secret_key,
+                endpoint,
+                bucket,
+            })
+        } else {
+            None
+        }
+    };
+
     let purchases = load_purchases(&purchases_path);
 
     println!("📚 Editora MDH — Catálogo carregado em Rust: {} obras", books.len());
     println!("🧾 Compras já registradas: {}", purchases.len());
+    println!("☁️  R2: {}", if r2.is_some() { "configurado" } else { "não configurado (usando PDFs locais)" });
 
     let state = Arc::new(AppState {
         books,
@@ -539,6 +662,7 @@ async fn main() {
         base_url,
         purchases: Mutex::new(purchases),
         purchases_path,
+        r2,
     });
 
     let app = Router::new()

@@ -1,0 +1,13 @@
+# Build do Rust
+/target
+.DS_Store
+
+# Segredos
+.env
+
+# Compras registradas (contém e-mails de clientes)
+purchases.json
+
+# PDFs grandes (ficam fora do git; entram na imagem Docker no deploy)
+PDFS_COLECAO_CCC_MDH/
+PDFS_EDITORA_MDH/

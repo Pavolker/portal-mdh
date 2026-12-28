@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editora MDH — O Conhecimento que Faltava</title>
+  <meta name="description" content="Livraria e Catálogo Digital da Editora MDH: clássicos seminais, filosofia, inteligência artificial, educação, natureza, artes, negócios e ciências humanas disponíveis em PDF.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; color-scheme: light; }
+    body {
+      margin: 0;
+      background: #FAF7F0;
+      color: #1E2420;
+      font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #FAF7F0;
+      --surface: #F3EFE4;
+      --card: #FFFFFF;
+      --ink: #1E2420;
+      --muted: #5C645E;
+      --forest: #1F4B38;
+      --forest-hover: #163829;
+      --gold: #A66E1E;
+      --gold-soft: #F3E7D0;
+      --line: #E2DAC8;
+      --serif: Georgia, 'Times New Roman', serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--forest);
+      outline-offset: 3px;
+    }
+    img { display: block; max-width: 100%; }
+
+    .wrap {
+      max-width: 1400px;
+      margin: auto;
+      padding-inline: clamp(20px, 5vw, 82px);
+    }
+
+    .skip { position: absolute; top: -100px; }
+    .skip:focus { top: 12px; left: 15px; z-index: 5; }
+
+    /* ==========================================================================
+       CABEÇALHO FIXO DISCRETO (TOPBAR)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 240, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 54px;
+    }
+
+    .topbar-brand {
+      font: 700 17px/1 var(--serif);
+      color: var(--forest);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .topbar-nav a:hover,
+    .topbar-search-btn:hover {
+      color: var(--forest);
+    }
+
+    .topbar-search-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topbar-search-btn kbd {
+      font: 600 11px/1 ui-monospace, monospace;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 5px;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       HERO EDITORIAL CLARO (2 COLUNAS + LIVRO EM DESTAQUE)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 78% 52%, rgba(196, 138, 50, 0.14) 0%, rgba(243, 239, 228, 0.7) 42%, transparent 72%),
+        linear-gradient(120deg, #FDFBF7 0%, #F4EFE3 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-inner {
+      min-height: 520px;
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      align-items: center;
+      gap: 36px;
+      position: relative;
+      padding-block: 56px;
+    }
+
+    .tagline {
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .hero h1 {
+      font: 700 clamp(50px, 7vw, 96px)/0.95 var(--serif);
+      letter-spacing: -0.04em;
+      margin: 16px 0 12px;
+      color: var(--forest);
+    }
+
+    .hero-sub {
+      font: italic 400 clamp(22px, 2.8vw, 34px)/1.2 var(--serif);
+      color: var(--gold);
+      margin: 0 0 22px;
+    }
+
+    .hero p.lead-copy {
+      color: var(--muted);
+      max-width: 520px;
+      font-size: 17px;
+      margin: 0 0 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-subtle {
+      border: 1px solid transparent;
+      padding: 12px 20px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--forest);
+      color: #FAF7F0;
+    }
+    .btn-primary:hover {
+      background: var(--forest-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-subtle {
+      border-color: var(--line);
+      color: var(--ink);
+      background: var(--card);
+    }
+    .btn-subtle:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .btn-buy {
+      border: 1px solid transparent;
+      padding: 12px 20px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      transition: background 0.2s, transform 0.2s;
+      background: var(--gold);
+      color: #FFFFFF;
+    }
+    .btn-buy:hover {
+      background: #8A5A15;
+      transform: translateY(-1px);
+    }
+    .btn-buy:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
+    .delivery-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Palco do Livro em Destaque */
+    .stage {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      margin: 0;
+      min-width: 0;
+      padding-top: 6px;
+    }
+
+    .stage::before {
+      content: '';
+      position: absolute;
+      width: 88%;
+      aspect-ratio: 1;
+      left: 6%;
+      top: -2%;
+      background: radial-gradient(ellipse, rgba(166, 110, 30, 0.16), transparent 65%);
+      pointer-events: none;
+    }
+
+    .stage button {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.25s ease;
+    }
+
+    .stage button:hover {
+      transform: translateY(-6px);
+    }
+
+    .stage img {
+      width: clamp(205px, 23vw, 310px);
+      height: clamp(255px, 28vw, 380px);
+      object-fit: contain;
+      border-radius: 4px;
+      filter: drop-shadow(0 18px 26px rgba(30, 36, 32, 0.22));
+    }
+
+    .stage figcaption {
+      z-index: 1;
+      margin-top: 16px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stage figcaption span {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      display: block;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       TRILHO CURATORIAL ("POR ONDE COMEÇAR?")
+       ========================================================================== */
+    .rail {
+      padding-block: 48px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .lead {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .lead h2 {
+      font: 400 clamp(32px, 4.5vw, 50px)/1.05 var(--serif);
+      letter-spacing: -0.03em;
+      margin: 6px 0 0;
+      color: var(--ink);
+    }
+
+    .lead p {
+      color: var(--muted);
+      max-width: 390px;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .theme {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      text-align: left;
+      padding: 20px 18px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 6px;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .theme:hover {
+      border-color: var(--gold);
+      box-shadow: 0 8px 24px rgba(30, 36, 32, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .theme b {
+      font: 700 20px/1.15 var(--serif);
+      color: var(--forest);
+    }
+
+    .theme small {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       ACERVO & ESTANTE (6 COLUNAS)
+       ========================================================================== */
+    .catalog {
+      padding-block: 56px 80px;
+    }
+
+    .catalog-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+    }
+
+    .searchbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold);
+      background: var(--card);
+      border: 1px solid var(--line);
+      min-height: 50px;
+      padding: 4px 14px;
+      flex: 1 1 320px;
+      max-width: 560px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(30, 36, 32, 0.04);
+    }
+
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sort-select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      min-height: 44px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .sort-select:focus-visible {
+      outline: 2px solid var(--forest);
+      outline-offset: 2px;
+    }
+
+    .searchbar input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px;
+      outline: none;
+    }
+
+    .searchbar:focus-within {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(31, 75, 56, 0.12);
+    }
+
+    .searchbar input::placeholder { color: #8A918B; }
+
+    .clear {
+      border: none;
+      background: transparent;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px;
+    }
+
+    .filters-group {
+      margin-bottom: 12px;
+    }
+
+    .filters-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 8px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip--theme {
+      background: var(--surface);
+      border-style: dashed;
+    }
+
+    .chip--theme[aria-pressed="true"] {
+      border-style: solid;
+    }
+
+    .chip {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 6px 14px;
+      background: var(--card);
+      border-radius: 30px;
+      min-height: 36px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--gold);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--forest);
+      color: #FAF7F0;
+      border-color: var(--forest);
+      font-weight: 600;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 32px 18px;
+    }
+
+    .book {
+      min-width: 0;
+    }
+
+    .book button {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      text-align: left;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover {
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 45%, #FFFFFF, #EFEAE0);
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      padding: 10px;
+      width: 100%;
+      box-shadow: 0 3px 10px rgba(30, 36, 32, 0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .book button:hover .cover {
+      border-color: var(--gold);
+      box-shadow: 0 10px 24px rgba(30, 36, 32, 0.12);
+    }
+
+    .cover img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(30, 36, 32, 0.16));
+      transition: transform 0.22s ease;
+    }
+
+    .book button:hover .cover img {
+      transform: scale(1.04);
+    }
+
+    .book h3 {
+      font: 400 clamp(15px, 1.35vw, 19px)/1.22 var(--serif);
+      margin: 11px 0 4px;
+      color: var(--ink);
+    }
+
+    .book small {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-top: 16px;
+    }
+
+    /* ==========================================================================
+       FICHA DA OBRA (<dialog> NATIVO)
+       ========================================================================== */
+    dialog {
+      background: #FDFBF7;
+      border: 1px solid #D4C5A9;
+      border-radius: 10px;
+      color: var(--ink);
+      width: min(840px, calc(100% - 28px));
+      max-height: 88dvh;
+      overflow: auto;
+      padding: clamp(20px, 4vw, 40px);
+      box-shadow: 0 24px 80px rgba(30, 36, 32, 0.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(30, 36, 32, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .close {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 4px;
+      float: right;
+      color: var(--ink);
+      min-height: 38px;
+      min-width: 40px;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .close:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .detail {
+      clear: both;
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) 1.65fr;
+      gap: 28px;
+      margin-top: 24px;
+    }
+
+    .detail img {
+      height: auto;
+      max-height: 380px;
+      object-fit: contain;
+      width: 100%;
+      border-radius: 6px;
+      filter: drop-shadow(0 12px 24px rgba(30, 36, 32, 0.18));
+    }
+
+    .detail h2 {
+      font: 700 clamp(24px, 3.6vw, 36px)/1.12 var(--serif);
+      margin: 10px 0 6px;
+      color: var(--forest);
+    }
+
+    .detail .labels {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .detail .author-line {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .author-filter-btn {
+      border: none;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .author-filter-btn:hover {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .related {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .related-title {
+      font: 700 14px/1.2 var(--serif);
+      color: var(--forest);
+      margin: 0 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .related-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .related-card:hover {
+      border-color: var(--gold);
+      background: var(--card);
+    }
+
+    .related-card img {
+      width: 44px;
+      height: 58px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 3px;
+    }
+
+    .related-card b {
+      display: block;
+      font: 600 13px/1.25 var(--serif);
+      color: var(--ink);
+    }
+
+    .related-card span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .detail .quote-box {
+      border-left: 3px solid var(--gold);
+      background: var(--surface);
+      padding: 12px 16px;
+      font-style: italic;
+      font-family: var(--serif);
+      font-size: 15px;
+      color: #2E3630;
+      margin: 0 0 14px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .detail p.desc {
+      color: #363E38;
+      font-size: 15px;
+      line-height: 1.65;
+      margin: 0 0 16px;
+    }
+
+    .detail .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .detail .meta-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       RODAPÉ
+       ========================================================================== */
+    .footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 96px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--forest);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* ==========================================================================
+       RESPONSIVIDADE
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        padding-block: 36px 28px;
+        gap: 28px;
+      }
+      .stage img { width: min(62vw, 240px); height: auto; }
+      .themes { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .lead { align-items: start; flex-direction: column; gap: 10px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+      .detail { grid-template-columns: 1fr; margin-top: 18px; }
+      .detail img { max-height: 240px; }
+      .searchbar { max-width: none; }
+      .related-grid { grid-template-columns: 1fr; }
+      .topbar-nav a.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip btn-primary" href="#acervo">Pular para o acervo</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="#inicio">Editora MDH</a>
+      <nav class="topbar-nav" aria-label="Navegação principal">
+        <a class="hide-sm" href="#leituras">Por onde começar</a>
+        <a href="#acervo">Acervo</a>
+        <button type="button" class="topbar-search-btn" id="atalhoBusca" title="Focar busca (/)">
+          🔍 Buscar <kbd>/</kbd>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="titulo">
+      <div class="wrap hero-inner">
+        <div>
+          <span class="tagline" id="heroTagline">Catálogo Digital · Acervo Publicado</span>
+          <h1 id="titulo">Editora MDH</h1>
+          <p class="hero-sub">O Conhecimento que Faltava</p>
+          <p class="lead-copy">
+            Da <strong>Coleção Ciência Complementar (CCC-MDH)</strong> ao acervo contemporâneo da <strong>Editora MDH</strong>: clássicos seminais, filosofia, inteligência artificial, educação, ecologia, artes e ciências humanas disponíveis para leitura imediata em PDF.
+          </p>
+          <div class="actions">
+            <a class="btn-primary" href="#acervo" id="heroCta">Explorar Obras</a>
+            <a class="btn-subtle" href="#leituras">Por onde começar?</a>
+          </div>
+        </div>
+
+        <figure class="stage" id="featuredStage">
+          <!-- Preenchido via JS com o livro em destaque -->
+        </figure>
+      </div>
+    </section>
+
+    <!-- TRILHOS TEMÁTICOS -->
+    <section class="rail" id="leituras">
+      <div class="wrap">
+        <div class="lead">
+          <div>
+            <span class="tagline">Curadoria Editorial</span>
+            <h2>Por onde começar?</h2>
+          </div>
+          <p>Escolha uma porta de entrada temática para filtrar a estante de livros abaixo.</p>
+        </div>
+
+        <div class="themes">
+          <button class="theme" data-filter="tema-filosofia">
+            <b>Filosofia &amp; Pensamento</b>
+            <small>De Platão e filosofia chinesa à linguagem, estética, IA e questões contemporâneas.</small>
+          </button>
+          <button class="theme" data-filter="ccc-mdh-classicos">
+            <b>Ciência &amp; Pré-Socráticos</b>
+            <small>Riemann, Poincaré, Maxwell, Huxley e os fundadores gregos do pensamento.</small>
+          </button>
+          <button class="theme" data-filter="serie-4">
+            <b>Alteridades Ameríndias</b>
+            <small>Cartas em Tupi Antigo, crônicas Maias e relatos indígenas das Américas.</small>
+          </button>
+          <button class="theme" data-filter="ccc-mdh-sociedade">
+            <b>Ecologia &amp; Antropologia</b>
+            <small>Castoriadis, Gorz, Morin, Lévi-Strauss, Clastres, Graeber &amp; Wengrow.</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACERVO COMPLETO -->
+    <section class="catalog wrap" id="acervo">
+      <div class="lead" style="margin-bottom: 18px;">
+        <div>
+          <span class="tagline">Estante Completa</span>
+          <h2>Acervo da Editora MDH</h2>
+        </div>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="searchbar">
+          <span>🔍</span>
+          <input id="busca" type="search" placeholder="Buscar por título, autor, tema ou código (ex: Riemann, Abelhas, IA)..." aria-label="Buscar livros">
+          <button class="clear" id="limpar" hidden>Limpar</button>
+        </div>
+
+        <label class="sort-wrap" for="ordenacao">
+          <span>Ordenar:</span>
+          <select id="ordenacao" class="sort-select">
+            <option value="default">Ordem aleatória</option>
+            <option value="title-asc">Título (A–Z)</option>
+            <option value="author-asc">Autor (A–Z)</option>
+            <option value="code-asc">Código / Volume</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="filtros">
+        <div class="filters-group">
+          <span class="filters-label">Coleções e Séries</span>
+          <div class="filters">
+            <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
+            <button class="chip" data-filter="serie-1" aria-pressed="false">Pequena Biblioteca</button>
+            <button class="chip" data-filter="serie-2" aria-pressed="false">Mentes e Métodos</button>
+            <button class="chip" data-filter="serie-3" aria-pressed="false">História Natural</button>
+            <button class="chip" data-filter="serie-4" aria-pressed="false">Alteridades</button>
+            <button class="chip" data-filter="serie-5" aria-pressed="false">Ecologia e Sociedade</button>
+            <button class="chip" data-filter="serie-6" aria-pressed="false">Antropologia Fundamental</button>
+            <button class="chip" data-filter="serie-ia" aria-pressed="false">As Origens da IA</button>
+            <button class="chip" data-filter="serie-8" aria-pressed="false">A Lógica da Vida</button>
+            <button class="chip" data-filter="serie-9" aria-pressed="false">A Lógica do Sagrado</button>
+            <button class="chip" data-filter="serie-10" aria-pressed="false">As Origens do Empreendedorismo</button>
+            <button class="chip" data-filter="serie-11" aria-pressed="false">A História da Intimidade</button>
+            <button class="chip" data-filter="serie-12" aria-pressed="false">Escola e Sociedade</button>
+          </div>
+        </div>
+
+        <div class="filters-group">
+          <span class="filters-label">Temas e Assuntos</span>
+          <div class="filters">
+            <button class="chip chip--theme" data-filter="tema-filosofia" aria-pressed="false">Filosofia</button>
+            <button class="chip chip--theme" data-filter="tema-ciencia" aria-pressed="false">Ciência, Física &amp; Matemática</button>
+            <button class="chip chip--theme" data-filter="tema-ia" aria-pressed="false">IA &amp; Tecnologia</button>
+            <button class="chip chip--theme" data-filter="tema-educacao" aria-pressed="false">Educação &amp; Pedagogia</button>
+            <button class="chip chip--theme" data-filter="tema-natureza" aria-pressed="false">Natureza, Ecologia &amp; Abelhas</button>
+            <button class="chip chip--theme" data-filter="tema-arte" aria-pressed="false">Música, Arte &amp; Literatura</button>
+            <button class="chip chip--theme" data-filter="tema-negocios" aria-pressed="false">Negócios &amp; Estratégia</button>
+            <button class="chip chip--theme" data-filter="tema-psicologia" aria-pressed="false">Psicologia &amp; Emoções</button>
+            <button class="chip chip--theme" data-filter="tema-historia" aria-pressed="false">História, Sociedade &amp; Antropologia</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="status" id="resultado">Carregando acervo...</p>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="empty-state" id="vazio" hidden>
+        <p style="margin: 0 0 12px; font-weight: 600;">Nenhuma obra encontrada com esses termos.</p>
+        <button class="btn-subtle" id="restaurar">Mostrar todos os 74 livros</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>© 2026 Editora MDH — Brasília, DF · Servidor Rust + Catálogo Digital em PDF</p>
+      <a href="#inicio">Voltar ao topo ↑</a>
+    </div>
+  </footer>
+
+  <!-- FICHA DA OBRA -->
+  <dialog id="ficha" aria-labelledby="nome-obra">
+    <button class="close" aria-label="Fechar ficha">✕</button>
+    <div class="detail" id="fichaConteudo"></div>
+  </dialog>
+
+  <script>
+    const normalize = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+    let allBooks = [];
+    let currentFilter = 'all';
+
+    const grid = document.getElementById('grid');
+    const searchInput = document.getElementById('busca');
+    const sortSelect = document.getElementById('ordenacao');
+    const clearBtn = document.getElementById('limpar');
+    const statusEl = document.getElementById('resultado');
+    const emptyEl = document.getElementById('vazio');
+    const dialog = document.getElementById('ficha');
+    const dialogContent = document.getElementById('fichaConteudo');
+
+    function updateCounts(books) {
+      const total = books.length;
+      document.getElementById('heroTagline').textContent = `Catálogo Digital · ${total} Obras Publicadas`;
+      document.getElementById('heroCta').textContent = `Explorar as ${total} Obras`;
+      document.getElementById('restaurar').textContent = `Mostrar todos os ${total} livros`;
+
+      document.querySelectorAll('.chip').forEach(btn => {
+        const key = btn.dataset.filter;
+        const count = books.filter(b => matchesCategory(b, key)).length;
+        const baseLabel = btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
+        btn.textContent = `${baseLabel} (${count})`;
+      });
+    }
+
+    const THEME_KEYWORDS = {
+      'tema-filosofia': ['filosofia', 'platao', 'confucionismo', 'taoismo', 'budismo', 'existencialismo', 'estetica', 'sagrado', 'fotosophia', 'filosofo', 'apeiron', 'logos', 'parmenides', 'heraclito'],
+      'tema-ciencia': ['ciencia', 'matematica', 'geometria', 'fisica', 'atomos', 'astronomia', 'arqueoastronomia', 'biofisica', 'geodesia', 'acao a distancia'],
+      'tema-ia': ['ia', 'inteligencia artificial', 'algoritmo', 'prompt', 'tecnologia'],
+      'tema-educacao': ['educacao', 'pedagogia', 'aprendizagem', 'ensino', 'escola', 'habilidades'],
+      'tema-natureza': ['natureza', 'ecologia', 'abelhas', 'sustentabilidade', 'meio ambiente', 'biologia', 'vida', 'mel'],
+      'tema-arte': ['musica', 'arte', 'fotografia', 'chopin', 'beatles', 'literatura', 'ficcao', 'narrativa', 'romance', 'estetica', 'sinfonia', 'leitura'],
+      'tema-negocios': ['negocios', 'empreendedorismo', 'estrategia', 'empresas', 'capital social', 'decisao'],
+      'tema-psicologia': ['psicologia', 'emocoes', 'inteligencia emocional', 'autoconhecimento', 'arquetipos', 'neurociencia'],
+      'tema-historia': ['historia', 'antiga', 'renascimento', 'arqueoastronomia', 'alteridades', 'civilizacoes', 'piramide', 'papiro', 'antropologia', 'sociedade', 'estado', 'tecnica']
+    };
+
+    const THEME_PATTERNS = Object.fromEntries(
+      Object.entries(THEME_KEYWORDS).map(([k, kws]) => [
+        k,
+        new RegExp(`\\b(${kws.join('|')})\\b`)
+      ])
+    );
+
+    function matchesCategory(book, filter) {
+      if (filter === 'all') return true;
+      if (filter === 'ccc-mdh-classicos') return ['serie-1', 'serie-2', 'serie-3'].includes(book.serieKey);
+      if (filter === 'ccc-mdh-sociedade') return ['serie-5', 'serie-6'].includes(book.serieKey);
+
+      if (filter in THEME_PATTERNS) {
+        if (filter === 'tema-ia' && book.serieKey === 'serie-ia') return true;
+        if (filter === 'tema-natureza' && ['serie-3', 'serie-5', 'serie-8'].includes(book.serieKey)) return true;
+        if (filter === 'tema-ciencia' && ['serie-1', 'serie-2', 'serie-3'].includes(book.serieKey)) return true;
+        if (filter === 'tema-historia' && ['serie-4', 'serie-6', 'serie-11', 'serie-12'].includes(book.serieKey)) return true;
+        if (filter === 'tema-educacao' && book.serieKey === 'serie-12') return true;
+        if (filter === 'tema-negocios' && book.serieKey === 'serie-10') return true;
+        const bag = normalize([
+          (book.tags || []).join(' '),
+          book.title,
+          book.serieName
+        ].join(' '));
+        return THEME_PATTERNS[filter].test(bag);
+      }
+
+      return book.serieKey === filter;
+    }
+
+    function sortBooks(list) {
+      const mode = sortSelect ? sortSelect.value : 'default';
+      if (mode === 'default') return list;
+      const copy = [...list];
+      if (mode === 'title-asc') {
+        copy.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+      } else if (mode === 'author-asc') {
+        copy.sort((a, b) => a.author.localeCompare(b.author, 'pt-BR'));
+      } else if (mode === 'code-asc') {
+        copy.sort((a, b) => a.code.localeCompare(b.code, 'pt-BR', { numeric: true }));
+      }
+      return copy;
+    }
+
+    function filterByAuthor(author) {
+      currentFilter = 'all';
+      searchInput.value = author;
+      closeFicha();
+      renderGrid();
+      document.getElementById('acervo').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getRelatedBooks(book, limit = 3) {
+      const bookTags = new Set((book.tags || []).map(t => normalize(t)));
+      return allBooks
+        .filter(other => other.code !== book.code)
+        .map(other => {
+          let score = 0;
+          if (other.serieKey === book.serieKey) score += 3;
+          if (normalize(other.author) === normalize(book.author)) score += 2;
+          for (const tag of (other.tags || [])) {
+            if (bookTags.has(normalize(tag))) score += 1;
+          }
+          return { other, score };
+        })
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map(item => item.other);
+    }
+
+    function renderGrid() {
+      const words = normalize(searchInput.value).split(/\s+/).filter(Boolean);
+      const filtered = sortBooks(allBooks.filter(b => {
+        if (!matchesCategory(b, currentFilter)) return false;
+        if (!words.length) return true;
+        const hay = normalize([
+          b.title,
+          b.author,
+          b.code,
+          b.serieName,
+          b.description,
+          (b.tags || []).join(' ')
+        ].join(' '));
+        return words.every(w => hay.includes(w));
+      }));
+
+      grid.innerHTML = '';
+      filtered.forEach(b => {
+        const art = document.createElement('article');
+        art.className = 'book';
+        art.innerHTML = `
+          <button type="button" aria-label="Abrir ficha de ${b.title}">
+            <div class="cover">
+              <img src="${b.coverImg}" alt="Capa de ${b.title}" loading="lazy" decoding="async">
+            </div>
+            <h3>${b.title}</h3>
+            <small>${b.code} · ${b.author}</small>
+          </button>
+        `;
+        art.querySelector('button').addEventListener('click', () => openFicha(b));
+        grid.appendChild(art);
+      });
+
+      statusEl.textContent = '';
+      statusEl.hidden = true;
+      emptyEl.hidden = filtered.length !== 0;
+      clearBtn.hidden = !searchInput.value;
+
+      document.querySelectorAll('.chip').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === currentFilter));
+      });
+    }
+
+    function closeFicha() {
+      if (dialog.open) dialog.close();
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('obra')) {
+        url.searchParams.delete('obra');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    }
+
+    function openFicha(b) {
+      const quoteHtml = b.quote ? `<blockquote class="quote-box">${b.quote}</blockquote>` : '';
+      const chips = [b.code, b.serieName, b.pagesApprox, b.originalLang]
+        .filter(Boolean)
+        .map(c => `<span class="meta-pill">${c}</span>`)
+        .join('');
+
+      const price = Number(b.price);
+      const priceStr = Number.isFinite(price) && price > 0
+        ? price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : null;
+      const priceHtml = priceStr
+        ? `<span class="meta-pill" style="font-weight:700;">${priceStr}</span>`
+        : '';
+
+      const related = getRelatedBooks(b, 3);
+      const relatedHtml = related.length
+        ? `
+          <section class="related" aria-label="Obras relacionadas">
+            <h3 class="related-title">Obras relacionadas</h3>
+            <div class="related-grid">
+              ${related.map((r, idx) => `
+                <button type="button" class="related-card" data-related-idx="${idx}">
+                  <img src="${r.coverImg}" alt="Capa de ${r.title}">
+                  <div>
+                    <b>${r.title}</b>
+                    <span>${r.code} · ${r.author}</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `
+        : '';
+
+      dialogContent.innerHTML = `
+        <div>
+          <img src="${b.coverImg}" alt="Capa de ${b.title}">
+        </div>
+        <div>
+          <span class="labels">${b.code} · ${b.serieName}</span>
+          <h2 id="nome-obra">${b.title}</h2>
+          <div class="author-line">
+            <span>${b.author} <span style="color: var(--muted); font-weight: 400;">(${b.authorLife})</span></span>
+            <button type="button" class="author-filter-btn" id="filtrarAutorBtn">Ver obras do autor</button>
+          </div>
+          ${quoteHtml}
+          <p class="desc">${b.description}</p>
+          <div class="meta-row">${chips}${priceHtml}</div>
+          <div class="actions">
+            <button type="button" class="btn-buy" id="comprarBtn">🛒 Comprar e-book${priceStr ? ` — ${priceStr}` : ''}</button>
+            <button type="button" class="btn-subtle" id="copiarLinkBtn">🔗 Copiar link</button>
+          </div>
+          <p class="delivery-note">🔒 O PDF é liberado para download após a confirmação do pagamento.</p>
+          ${relatedHtml}
+        </div>
+      `;
+
+      dialogContent.querySelector('#filtrarAutorBtn').addEventListener('click', () => filterByAuthor(b.author));
+
+      const buyBtn = dialogContent.querySelector('#comprarBtn');
+      if (buyBtn) {
+        const originalLabel = buyBtn.textContent;
+        buyBtn.addEventListener('click', async () => {
+          buyBtn.disabled = true;
+          buyBtn.textContent = 'Abrindo checkout…';
+          try {
+            const resp = await fetch('/api/checkout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code: b.code }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.init_point) {
+              throw new Error(data.error || 'Falha ao iniciar o checkout.');
+            }
+            window.location.href = data.init_point;
+          } catch (err) {
+            alert(err.message || 'Falha ao iniciar o checkout.');
+            buyBtn.disabled = false;
+            buyBtn.textContent = originalLabel;
+          }
+        });
+      }
+
+      const copyBtn = dialogContent.querySelector('#copiarLinkBtn');
+      copyBtn.addEventListener('click', async () => {
+        const shareUrl = `${window.location.origin}${window.location.pathname}?obra=${encodeURIComponent(b.code)}`;
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          copyBtn.textContent = '✓ Link copiado';
+        } catch (_) {
+          copyBtn.textContent = shareUrl;
+        }
+      });
+
+      dialogContent.querySelectorAll('[data-related-idx]').forEach(btn => {
+        const targetBook = related[Number(btn.dataset.relatedIdx)];
+        btn.addEventListener('click', () => openFicha(targetBook));
+      });
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('obra', b.code);
+      history.replaceState(null, '', url.pathname + url.search);
+
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function pickRandomFeatured(books) {
+      if (!books || books.length === 0) return null;
+      if (books.length === 1) return books[0];
+
+      const storageKey = 'mdh_last_featured_code';
+      let lastCode = null;
+      try {
+        lastCode = localStorage.getItem(storageKey);
+      } catch (_) {}
+
+      const candidates = lastCode
+        ? books.filter(b => b.code !== lastCode)
+        : books;
+      const pool = candidates.length > 0 ? candidates : books;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+      try {
+        localStorage.setItem(storageKey, chosen.code);
+      } catch (_) {}
+
+      return chosen;
+    }
+
+    function renderFeatured(books) {
+      const featured = pickRandomFeatured(books);
+      if (!featured) return;
+      const stage = document.getElementById('featuredStage');
+      stage.innerHTML = `
+        <button type="button" aria-label="Abrir ficha de ${featured.title}">
+          <img src="${featured.coverImg}" alt="Capa de ${featured.title}">
+        </button>
+        <figcaption>
+          <span>Em destaque · ${featured.code}</span>
+          ${featured.title}
+        </figcaption>
+      `;
+      stage.querySelector('button').addEventListener('click', () => openFicha(featured));
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(el => {
+      el.addEventListener('click', () => {
+        currentFilter = el.dataset.filter;
+        if (el.classList.contains('theme')) {
+          searchInput.value = '';
+          document.getElementById('acervo').scrollIntoView({ behavior: 'smooth' });
+        }
+        renderGrid();
+      });
+    });
+
+    function shuffleBooks(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    searchInput.addEventListener('input', renderGrid);
+    sortSelect.addEventListener('change', () => {
+      if (sortSelect.value === 'default') shuffleBooks(allBooks);
+      renderGrid();
+    });
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderGrid();
+      searchInput.focus();
+    });
+    document.getElementById('restaurar').addEventListener('click', () => {
+      searchInput.value = '';
+      currentFilter = 'all';
+      sortSelect.value = 'default';
+      renderGrid();
+    });
+
+    document.getElementById('atalhoBusca').addEventListener('click', () => {
+      document.getElementById('acervo').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => searchInput.focus(), 200);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        document.getElementById('acervo').scrollIntoView({ behavior: 'smooth' });
+        searchInput.focus();
+      }
+    });
+
+    dialog.querySelector('.close').addEventListener('click', closeFicha);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeFicha();
+    });
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeFicha();
+    });
+
+    fetch('/api/catalogo')
+      .then(r => r.json())
+      .then(data => {
+        allBooks = shuffleBooks(data);
+        updateCounts(allBooks);
+        renderFeatured(allBooks);
+        renderGrid();
+
+        const obraCode = new URLSearchParams(window.location.search).get('obra');
+        if (obraCode) {
+          const target = allBooks.find(b => normalize(b.code) === normalize(obraCode));
+          if (target) openFicha(target);
+        }
+      })
+      .catch(() => {
+        statusEl.textContent = 'Erro ao carregar o catálogo.';
+      });
+  </script>
+</body>
+</html>

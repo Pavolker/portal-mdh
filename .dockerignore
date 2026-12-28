@@ -1,0 +1,9 @@
+.git
+.gitignore
+target
+.env
+.env.example
+purchases.json
+.DS_Store
+.vscode
+*.log

@@ -2495,5 +2495,37 @@
       "Diálogo",
       "Finitud"
     ]
+  },
+  {
+    "id": "mdh-47",
+    "code": "MDH-47",
+    "serieKey": "serie-pv",
+    "serieName": "Editora MDH • Paulo Volker",
+    "serieBadgeClass": "badge-serie-pv",
+    "author": "Angélica Sátiro & Paulo Volker",
+    "authorLife": "2025",
+    "title": "Sinapses dos Ventos",
+    "originalTitle": "Sinapses dos ventos - encontro com o sarcoma",
+    "hook": "“Encontro com o sarcoma”",
+    "description": "Obra literário-filosófica: dois amigos sustentam 153 dias de diálogo por WhatsApp entre Espanha e Brasil, atravessando doença, amizade, vulnerabilidade, criatividade e pensamento. Uma peça íntima, reflexiva e profundamente humana.",
+    "whyRead": [
+      "Acompanha um diálogo real de 153 dias entre dois amigos diante da doença",
+      "Filosofia viva: pensar a vida enquanto acontece, sem explicá-la de fora",
+      "Amizade, vulnerabilidade e criatividade como forma de conhecimento"
+    ],
+    "quote": "Frente a uma doença grave, a pessoa deve ser o sujeito de sua cura e sanidade, em situação de diálogo com quem sabe acompanhar essa crise.",
+    "coverImg": "CAPAS_EDITORA_MDH/sinapses_dos_ventos_pt.png",
+    "pdfPath": "PDFS_EDITORA_MDH/SINAPSES DOS VENTOS PT.pdf",
+    "pagesApprox": "156 páginas",
+    "originalLang": "Português (Editora MDH)",
+    "timeRead": "📄 156 páginas • PDF",
+    "price": 40.0,
+    "tags": [
+      "Filosofia",
+      "Amizade",
+      "Corpo",
+      "Diálogo",
+      "Finitude"
+    ]
   }
 ]

@@ -685,8 +685,8 @@ async fn main() {
         .route("/api/notifications", post(api_notifications))
         .route("/obrigado", get(page_obrigado))
         .route("/download/:code", get(download))
-        .route("/CAPAS_COLECAO_CCC_MDH/{*key}", get(cover_redirect))
-        .route("/CAPAS_EDITORA_MDH/{*key}", get(cover_redirect))
+        .route("/CAPAS_COLECAO_CCC_MDH/{key}", get(cover_redirect))
+        .route("/CAPAS_EDITORA_MDH/{key}", get(cover_redirect))
         .with_state(state);
 
     let port: u16 = std::env::var("PORT")

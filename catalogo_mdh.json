@@ -2463,5 +2463,37 @@
     "originalLang": "Português (Editora MDH)",
     "timeRead": "📄 33 páginas • PDF",
     "price": 20.0
+  },
+  {
+    "id": "mdh-46",
+    "code": "MDH-46",
+    "serieKey": "serie-pv",
+    "serieName": "Editora MDH • Paulo Volker",
+    "serieBadgeClass": "badge-serie-pv",
+    "author": "Angélica Sátiro & Paulo Volker",
+    "authorLife": "2025",
+    "title": "Sinapsis de los Vientos",
+    "originalTitle": "Sinapsis de los vientos - Encuentro con el sarcoma",
+    "hook": "“Un encuentro con el sarcoma”",
+    "description": "Obra literario-filosófica en español: dos amigos sostienen 153 días de diálogo por WhatsApp entre España y Brasil, atravesando enfermedad, amistad, vulnerabilidad, creatividad y pensamiento. Una pieza íntima, reflexiva y profundamente humana.",
+    "whyRead": [
+      "Acompaña un diálogo real de 153 días entre dos amigos frente a la enfermedad",
+      "Filosofía viva: pensar la vida mientras ocurre, sin explicarla desde afuera",
+      "Amistad, vulnerabilidad y creatividad como forma de conocimiento"
+    ],
+    "quote": "“Frente a una enfermedad grave, la persona debe ser el sujeto de su cura y sanación, en situación de diálogo con quien sabe acompañar esta crisis.”",
+    "coverImg": "CAPAS_EDITORA_MDH/sinapsis_de_los_vientos.png",
+    "pdfPath": "PDFS_EDITORA_MDH/SINAPSIS DE LOS VIENTOS.pdf",
+    "pagesApprox": "158 páginas",
+    "originalLang": "Español (Editora MDH)",
+    "timeRead": "📄 158 páginas • PDF",
+    "price": 40.0,
+    "tags": [
+      "Filosofía",
+      "Amistad",
+      "Cuerpo",
+      "Diálogo",
+      "Finitud"
+    ]
   }
 ]

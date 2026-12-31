@@ -17,8 +17,6 @@ RUN apt-get update \
 
 COPY --from=builder /app/target/release/editora-mdh-catalogo ./
 COPY catalogo_mdh.json ./
-COPY CAPAS_COLECAO_CCC_MDH ./CAPAS_COLECAO_CCC_MDH
-COPY CAPAS_EDITORA_MDH ./CAPAS_EDITORA_MDH
 
 ENV PORT=3000
 EXPOSE 3000

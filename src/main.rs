@@ -1,6 +1,6 @@
 use axum::{
     extract::{Path, Query, State},
-    http::{header, HeaderValue, StatusCode},
+    http::{header, HeaderValue, StatusCode, Uri},
     response::{Html, IntoResponse, Redirect, Response},
     routing::{get, post},
     Json, Router,
@@ -10,7 +10,6 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::HashMap, fs, net::SocketAddr, sync::Arc};
 use tokio::sync::Mutex;
-use tower_http::services::ServeDir;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -150,6 +149,19 @@ fn presign_get(r2: &R2Config, key: &str, expires_secs: u32) -> String {
         expires_secs,
         signature
     )
+}
+
+async fn cover_redirect(State(state): State<Arc<AppState>>, uri: Uri) -> Response {
+    let key = uri.path().trim_start_matches('/');
+    if let Some(r2) = &state.r2 {
+        let url = presign_get(r2, key, 3600);
+        return Redirect::temporary(&url).into_response();
+    }
+    // Sem R2 configurado (uso local): serve o arquivo do disco
+    match tokio::fs::read(key).await {
+        Ok(bytes) => bytes.into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, "Capa não encontrada").into_response(),
+    }
 }
 
 struct AppState {
@@ -673,8 +685,8 @@ async fn main() {
         .route("/api/notifications", post(api_notifications))
         .route("/obrigado", get(page_obrigado))
         .route("/download/:code", get(download))
-        .nest_service("/CAPAS_COLECAO_CCC_MDH", ServeDir::new("CAPAS_COLECAO_CCC_MDH"))
-        .nest_service("/CAPAS_EDITORA_MDH", ServeDir::new("CAPAS_EDITORA_MDH"))
+        .route("/CAPAS_COLECAO_CCC_MDH/{*key}", get(cover_redirect))
+        .route("/CAPAS_EDITORA_MDH/{*key}", get(cover_redirect))
         .with_state(state);
 
     let port: u16 = std::env::var("PORT")
